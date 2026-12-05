@@ -18,8 +18,20 @@ export class GameLoop {
     this.request = requestAnimationFrame(this.frame);
   }
 
+  setBlocked(blocked) {
+    if (this.blocked === blocked) return;
+    this.blocked = blocked;
+    this.previous = null;
+    this.accumulator = 0;
+    this.frameMs = 0;
+  }
+
   frame(now) {
     if (!this.running) return;
+    if (this.blocked) {
+      this.request = requestAnimationFrame(this.frame);
+      return;
+    }
     this.frameMs = this.previous === null ? 0 : now - this.previous;
     this.previous = now;
     if (this.frameMs > 0) this.fps = 1000 / this.frameMs;

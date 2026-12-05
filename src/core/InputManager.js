@@ -10,6 +10,7 @@ export class InputManager {
     const listen = (target, name, handler) => target.addEventListener(name, handler, { signal: this.events.signal });
     listen(window, 'keydown', event => {
       if (event.target.closest?.('dialog') || event.ctrlKey || event.metaKey || event.altKey || event.target.closest?.('input,select,textarea,[contenteditable=true]')) return;
+      if(surface.blocked || (event.code==='Space' && event.target.closest?.('button'))) return;
       const playing = isPlaying();
       const gameplay = playing && playKeys.includes(event.code);
       const command = gameplay || (playing && event.code === 'KeyT') || ['Escape','KeyR'].includes(event.code) || (import.meta.env.DEV && event.code==='F2');
@@ -26,15 +27,17 @@ export class InputManager {
     });
     listen(window, 'keyup', event => this.held.delete(event.code));
     const locate = event => { this.mouse = surface.logicalPoint(event.clientX, event.clientY); };
-    listen(window, 'mousemove', locate);
-    listen(surface.stage, 'mousedown', event => { locate(event); this.buttons.add(event.button); });
-    listen(window, 'mouseup', event => this.buttons.delete(event.button));
+    listen(window, 'pointermove', event => { if(event.pointerType==='mouse')locate(event); });
+    listen(surface.stage, 'pointerdown', event => { locate(event); this.buttons.add(event.button); });
+    listen(window, 'pointerup', event => this.buttons.delete(event.button));
+    listen(window, 'pointercancel', () => this.clear());
+    // Activation is dispatched only on click, including the native click from a tap.
     listen(surface.stage, 'click', event => {
-      if (event.button !== 0) return;
+      if (surface.blocked || event.button !== 0) return;
       if (event.detail) locate(event);
       const action = event.target.closest('[data-action]')?.dataset.action;
       if (action) dispatch({ action });
-      else if (event.target === surface.canvas) dispatch({ point: this.mouse });
+      else if (event.target === surface.canvas) dispatch({ point: surface.logicalPoint(event.clientX,event.clientY) });
     });
     listen(window, 'blur', () => this.clear());
   }

@@ -1,3 +1,4 @@
+import { fullscreenRequest, toggleFullscreen } from './DisplayControls.js';
 import { CanvasManager } from './CanvasManager.js';
 import { GameLoop } from './GameLoop.js';
 import { GameState } from './GameState.js';
@@ -13,21 +14,57 @@ import { AudioPanel } from '../ui/AudioPanel.js';
 
 export class Game {
   constructor(stage) {
-    this.surface=new CanvasManager(stage);
-    
+    this.rotate=document.querySelector('#rotate');
+    this.viewport=document.querySelector('#viewport');
+    stage.toggleAttribute('data-fullscreen',!!fullscreenRequest(this.viewport,document));
+    const rotateFullscreen=this.rotate.querySelector('[data-rotate-fullscreen]');
+    rotateFullscreen.hidden=!stage.hasAttribute('data-fullscreen');
+    this.surface=new CanvasManager(stage,blocked=>this.orientation(blocked));
     this.state=new GameState();
     this.levels=new LevelManager(this.state);
     this.valve=new TransferSystem(this.state);
     this.input=new InputManager(this.surface,()=>this.state.mode==='PLAYING',event=>this.handleInput(event));
     this.renderer=new Renderer(this.surface);
     this.hud=new HUD(stage);
-    this.audio=new AudioManager();this.audioPanel=new AudioPanel(stage,this.audio);
+    this.audio=new AudioManager(undefined,undefined,undefined,status=>{
+      stage.dataset.sound=status;
+      this.audioPanel?.updateStatus();
+    });
+    this.audioPanel=new AudioPanel(stage,this.audio);
+    this.audio.setBlocked(this.surface.blocked);
     const opts={capture:true,signal:this.input.events.signal};
-    const unlock=e=>{if(e.isTrusted&&!e.repeat)this.audio.unlock()};
-    window.addEventListener('pointerdown',unlock,opts);window.addEventListener('click',unlock,opts);window.addEventListener('keydown',unlock,opts);
+    const unlock=e=>{if(e.isTrusted&&!e.repeat&&!this.surface.blocked)this.audio.unlock()};
+    window.addEventListener('click',unlock,opts);
+    window.addEventListener('keydown',unlock,opts);
+    rotateFullscreen.addEventListener('click',()=>this.fullscreen(this.rotate),opts);
     document.addEventListener('visibilitychange',()=>this.audio.visibility(document.hidden),opts);
     this.debug=false;
     this.loop=new GameLoop(dt=>this.update(dt),()=>this.render());
+    this.loop.setBlocked(this.surface.blocked);
+  }
+
+  orientation(blocked) {
+    this.rotate.hidden=!blocked;
+    this.loop?.setBlocked(blocked);
+    this.input?.clear();
+    this.audio?.setBlocked(blocked);
+    if(blocked){
+      this.previousFocus=document.activeElement;
+      this.reopenAudio=!!this.audioPanel?.dialog.open;
+      if(this.reopenAudio)this.audioPanel.dialog.close();
+      this.rotate.focus({preventScroll:true});
+    }else if(this.reopenAudio){
+      this.audioPanel.open();
+      this.reopenAudio=false;
+    }else{
+      this.previousFocus?.focus({preventScroll:true});
+    }
+  }
+
+  async fullscreen(container) {
+    const success=await toggleFullscreen(this.viewport,document);
+    const status=container.querySelector('.fullscreen-status');
+    if(status)status.textContent=success?'':'Fullscreen unavailable. You can keep playing in this window.';
   }
 
   action(name) {
@@ -37,9 +74,13 @@ export class Game {
   }
 
   handleInput({ key, shift, action, point }) {
+    if(this.surface.blocked)return;
+    if(action==='fullscreen'){this.fullscreen(this.surface.stage);return;}
+    if(action==='sound')return;
     if(action==='audio'){this.audioPanel.open();return;}
     const s=this.state,selection=s.selectedManometer,direction=s.transferDirection,quantity=s.transferQuantity;
     if (point) this.valve.select(hitManometer(this.state.manometers, point));
+    if (action?.startsWith('gauge-')) this.valve.select(action.slice(6));
     if (action?.startsWith('q-')) this.valve.setQuantity(Number(action.slice(2)));
     if (action === 'reverse') this.valve.setDirection(this.state.transferDirection === 'forward' ? 'reverse' : 'forward');
     if ((action === 'execute' || key === 'Space') && s.mode==='PLAYING' && !this.valve.execute().ok)this.audio.cue('rejected');

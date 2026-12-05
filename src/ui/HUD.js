@@ -1,24 +1,38 @@
 import { fungus } from '../rendering/EnvironmentRenderer.js';
 import { C } from '../rendering/visualTheme.js';
 import { objectiveText, tutorialTip, roomScreen } from './RoomScreens.js';
-import { networkPressure } from '../systems/PressureSystem.js';
+import version from '../../package.json';
+import { manometerReading, networkPressure } from '../systems/PressureSystem.js';
 import { STEP } from '../config/constants.js';
 import { valvePanel } from './ValvePanel.js';
 import { levels } from '../config/levels.js';
 
 const header = `<header><div class="brand"><span class="mark" aria-hidden="true">♧</span> GROVE LAB</div><span class="header-meta">GAMEHUB &nbsp; / &nbsp; T036</span></header>`;
-const footer = `<footer><span><i></i> EQUILIBRIUM</span><span>G1470 &nbsp; / &nbsp; V1.0.0</span></footer>`;
+const footer = `<footer><span><i></i> EQUILIBRIUM</span><span>G1470 &nbsp; / &nbsp; V${version.version}</span></footer>`;
 const controls = `<div class="controls"><span><kbd>Enter</kbd> Start</span><span><kbd>Esc</kbd> Pause</span><span><kbd>R</kbd> Restart</span>${import.meta.env.DEV?'<span><kbd>F2</kbd> Debug</span>':''}</div>`;
+const audioRetry='<button class="audio-retry" data-action="sound">Enable Sound</button>';
+const fullscreen='<button class="fullscreen-control" data-action="fullscreen">Fullscreen</button><span class="fullscreen-status" role="status"></span>';
 const menu = `<article class="menu"><div class="eyebrow"><b></b> PRESSURE SIMULATION</div>
   <h1>Mycelium<br><em>Manometer</em></h1><div class="subtitle">EQUILIBRIUM</div>
   <p>Restore the balance. Save the grove.</p>
   <button class="primary" data-action="play"><span class="triangle"></span> Play <kbd>Enter</kbd></button>
-  <button class="audio-open" data-action="audio">Audio settings</button></article>` + controls;
+  <button class="audio-open" data-action="audio">Audio settings</button> ${audioRetry} ${fullscreen}</article>` + controls;
+
+function fieldTools(state) {
+  const pressure=state.tanks.map(t=>`<span title="${t.name}" aria-label="${t.name}: ${t.pressure}">${t.id} <b>${t.pressure}</b></span>`).join('');
+  const valves=state.manometers.map(m=>{
+    const delta=manometerReading(state,m.id).signedDifference;
+    return `<button data-action="gauge-${m.id}" aria-pressed="${state.selectedManometer===m.id}" aria-label="${m.id}, pressure difference ${delta}">${m.id} · ${delta}</button>`;
+  }).join('');
+  return `<div class="field-tools"><div class="field-pressure" aria-label="Tank pressures">${pressure}</div>
+    ${state.mode==='PLAYING'?'<div class="field-gauges" aria-label="Manometers">'+valves+'</div>':''}</div>`;
+}
 
 export class HUD {
   constructor(stage) {
     for(const [name,color] of Object.entries(C))stage.style.setProperty('--'+name,color);
     this.motion=window.matchMedia('(prefers-reduced-motion: reduce)');
+    this.stage=stage;
     this.ui=stage.querySelector('#ui');
     this.debug=stage.querySelector('#debug');
   }
@@ -37,16 +51,17 @@ export class HUD {
       if(state.mode==='MENU' && best)content+='<div class="menu-best">Campaign bests · '+best.stars+' stars · fastest '+(best.ticks/60).toFixed(2)+' s</div>';
       const changedMode=this.mode!==state.mode;
       this.mode=state.mode;
+      this.stage.toggleAttribute('data-room',state.mode!=='MENU');
       if(level && state.mode!=='MENU'){
         const active=['PLAYING','STABILIZING'].includes(state.mode);
         const tip=tutorialTip(state);
         content=`<div class="room-bar"><div><small>GROVE / 0${level.id}</small><h2>${level.name}</h2></div>
         <div class="objective"><small>OBJECTIVE</small>${objectiveText(state)}</div><div class="stats"><span><small>MOVES</small>${state.remainingMoves}</span><span><small>TIME</small><b id="clock"></b></span></div>
-        <button data-action="pause">Pause <kbd>Esc</kbd></button><button data-action="restart">Restart <kbd>R</kbd></button></div>
+        ${audioRetry}<button data-action="pause">Pause <kbd>Esc</kbd></button><button data-action="restart">Restart <kbd>R</kbd></button></div>
         ${state.mode==='PLAYING' ? valvePanel(state,controller) : ''}
         ${state.mode==='STABILIZING' ? '<aside class="valve"><small>NETWORK ALIGNED</small><h3>Stabilizing</h3><progress aria-label="Stabilization progress" max="1"></progress><p>Holding pressure steady for '+level.stabilizationDuration+' seconds.</p></aside>' : ''}
         ${state.mode==='PLAYING' && tip ? '<div class="tip">'+tip+(state.tutorial.enabled?'<button data-action="skip" aria-keyshortcuts="T">Skip tips <kbd>T</kbd></button>':'')+'</div>':''}
-        ${active?'':roomScreen(state,level,manager)}`;
+        ${active?fieldTools(state):roomScreen(state,level,manager)}`;
 
 
       }

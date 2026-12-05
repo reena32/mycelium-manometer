@@ -38,7 +38,9 @@ export class SoundLibrary{
     env.gain.exponentialRampToValueAtTime(volume,start+(duration ? .018 : .16));
     const voice={source,frequency:filter?.frequency??source.frequency,stop:()=>{
       if(stopping)return;stopping=true;
-      const now=c.currentTime;env.gain.cancelAndHoldAtTime?.(now);
+      const now=c.currentTime;
+      if(env.gain.cancelAndHoldAtTime)env.gain.cancelAndHoldAtTime(now);
+      else env.gain.cancelScheduledValues?.(now);
       env.gain.setTargetAtTime(.00001,now,.008);source.stop(now+.04);
     }};
     source.onended=()=>{this.sources.delete(source);source.disconnect();filter?.disconnect();env.disconnect();this.voices.delete(voice)};

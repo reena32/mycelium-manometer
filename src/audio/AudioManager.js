@@ -2,23 +2,66 @@ import {AudioSettings} from './AudioSettings.js';
 import {SoundLibrary} from './SoundLibrary.js';
 
 export class AudioManager{
-  constructor(settings=new AudioSettings(),create=()=>new (globalThis.AudioContext??globalThis.webkitAudioContext)(),library=c=>new SoundLibrary(c)){
-    Object.assign(this,{settings,create,library});this.phases=new Map();this.critical=new Set();
+  constructor(settings=new AudioSettings(),create=()=>new (globalThis.AudioContext??globalThis.webkitAudioContext)(),library=c=>new SoundLibrary(c),onStatus=()=>{}){
+    Object.assign(this,{settings,create,library,onStatus});this.phases=new Map();this.critical=new Set();
+    this.contextChanged=()=>this.reportStatus();
+    this.reportStatus();
+  }
+  get status(){
+    if(this.settings.values.muted)return 'muted';
+    if(this.failed)return 'unavailable';
+    if(this.ctx?.state==='running')return 'enabled';
+    return this.ctx?'blocked':'waiting';
+  }
+  reportStatus(){
+    const status=this.status;
+    if(this.lastStatus===status)return;
+    this.lastStatus=status;
+    this.onStatus(status);
   }
   unlock(){
-    if(this.failed||this.hidden||this.settings.values.muted)return;
-    try{
-      if(!this.ctx){this.ctx=this.create();this.sound=this.library(this.ctx);this.sound.mix(this.settings.values);}
-      if(this.ctx.state!=='running'&&!this.pending)this.pending=this.ctx.resume().catch(()=>{}).finally(()=>{this.pending=null});
-    }catch{this.failed=true;this.destroy();}
+    if(this.failed||this.hidden||this.blocked||this.settings.values.muted)return;
+    if(!this.ctx){
+      try{
+        this.ctx=this.create();
+        this.sound=this.library(this.ctx);
+        this.sound.mix(this.settings.values);
+        this.ctx.addEventListener?.('statechange',this.contextChanged);
+      }catch{
+        this.failed=true;
+        this.destroy();
+        this.reportStatus();
+        return;
+      }
+    }
+    if(this.ctx.state!=='running'){
+      try{
+        // A prior resume can stay pending until the browser sees a new activation.
+        const attempt=Promise.resolve(this.ctx.resume()).catch(()=>{}).finally(()=>{
+          if(this.pending===attempt)this.pending=null;
+          this.reportStatus();
+        });
+        this.pending=attempt;
+      }catch{
+        this.reportStatus();
+      }
+    }
+    this.reportStatus();
+  }
+  setBlocked(blocked){
+    if(this.blocked===blocked)return;
+    this.blocked=blocked;
+    if(blocked)this.sound?.clear();
   }
   preference(name,value){
     this.settings.set(name,value);this.sound?.mix(this.settings.values);
     if(this.settings.values.muted)this.sound?.clear();else this.unlock();
+    this.reportStatus();
   }
   visibility(hidden){
     this.hidden=hidden;
-    if(hidden){this.sound?.clear();this.ctx?.suspend().catch(()=>{});}
+    if(hidden){this.sound?.clear();if(this.ctx?.state==='running')this.ctx.suspend().catch(()=>{});}
+    this.reportStatus();
     // A hidden context can be unlocked by the next visible user gesture.
   }
   actionCue(name){
@@ -27,14 +70,14 @@ export class AudioManager{
       this.pending.then(()=>{if(room===this.room&&mode===this.mode)this.cue(name)});
     }else this.cue(name);
   }
-  cue(name){if(this.sound&&this.ctx.state==='running'&&!this.hidden&&!this.settings.values.muted)this.sound.cue(name)}
+  cue(name){if(this.sound&&this.ctx.state==='running'&&!this.hidden&&!this.blocked&&!this.settings.values.muted)this.sound.cue(name)}
   sync(s){
     const previousMode=this.mode,fresh=this.room!==s.tanks,changed=previousMode!==s.mode;
     const playing=s.mode==='PLAYING',hold=s.mode==='STABILIZING',active=playing||hold;
     if(fresh){this.room=s.tanks;this.receipt=null;this.tx='';this.critical.clear();this.phases.clear();}
     if(fresh||changed&&!active)this.sound?.clear();
     this.mode=s.mode;
-    const live=this.sound&&!this.hidden&&!this.settings.values.muted&&this.ctx.state==='running';
+    const live=this.sound&&!this.hidden&&!this.blocked&&!this.settings.values.muted&&this.ctx.state==='running';
     const p=s.activePressurePulse,key=p?p.status+':'+p.id:'';
     if(live){
       const bed=s.mode==='MENU'?'menu':active||s.mode==='LEVEL_BRIEFING'?'room'+s.currentLevel:null;
@@ -72,5 +115,5 @@ export class AudioManager{
     if(changed&&s.mode==='GAME_OVER')this.cue(s.failure.reason);
     if(changed&&['LEVEL_COMPLETE','VICTORY'].includes(s.mode))this.cue(s.mode);
   }
-  destroy(){this.sound?.clear();this.ctx?.close().catch(()=>{});this.sound=null;this.ctx=null;}
+  destroy(){this.sound?.clear();this.ctx?.removeEventListener?.('statechange',this.contextChanged);this.ctx?.close().catch(()=>{});this.sound=null;this.ctx=null;}
 }

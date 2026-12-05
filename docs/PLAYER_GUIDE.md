@@ -23,3 +23,12 @@ Pressure reaching 100, running out of time, or spending the last move without al
 | T / Skip tips | Hide first-room tips |
 
 Audio settings are available from the main menu and pause screen. Use Tab to reach mute and each slider, arrows to change volume, and Done to close. Reduced motion follows your system preference. Best times and star ratings save independently in this browser when local storage is available.
+
+
+## Phone, tablet, and audio controls
+
+Play in landscape. Tap a gauge on the Canvas or tap its instrument button below the field. The pressure strip lists the current values for each tank. Use the adjacent valve panel to change direction and quantity and to execute the transfer.
+
+The portrait screen freezes the clock, cargo, and restoration hold. Turn back to landscape to continue. A room paused with **Pause** stays paused after rotation. If orientation stays locked, check the device's rotation setting or widen the app window. Fullscreen is optional where the browser offers it.
+
+Open **Audio settings** to change volume or mute the game. If the browser blocks sound or interrupts it after switching apps, select **Enable Sound**. Muted preferences remain in effect across reloads.

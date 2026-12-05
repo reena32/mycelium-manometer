@@ -1,3 +1,13 @@
+# Mycelium Manometer: Equilibrium 1.0.1
+
+This compatibility patch reflows the field and control panel on phones, tablets, and short laptop viewports. The compact layout includes touch-size gauge buttons and readable pressure values. Portrait rotation freezes the active room, including transfers and stabilization. The field resizes independently without changing the simulation.
+
+On supported browsers, a trusted tap or key press initializes sound and can resume an interrupted context. Audio settings show the current status and preserve mute and volume. Fullscreen is optional. All 143 original tests and seven compatibility regressions pass.
+
+See the [compatibility report](COMPATIBILITY.md) and [player guide](PLAYER_GUIDE.md).
+
+---
+
 # Mycelium Manometer · Equilibrium 1.0.0
 
 GAMEHUB · T036 · G1470 · desktop browser simulation · 3 December 2026.

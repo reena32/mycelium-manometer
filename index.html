@@ -2,18 +2,37 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#070D14">
   <link rel="icon" type="image/svg+xml" href="./grove.svg">
   <meta name="description" content="Operate glass pressure instruments, outmaneuver cycling spores, and restore two subterranean fungal groves. A single-screen simulation by GAMEHUB team T036.">
   <title>Mycelium Manometer · Equilibrium</title>
 </head>
 <body>
-  <main id="stage" aria-label="Mycelium Manometer">
-    <canvas aria-label="Fungal grove simulation"></canvas>
-    <section id="ui"></section>
-    <pre id="debug" hidden></pre>
-  </main>
+  <div id="viewport">
+    <div id="frame">
+      <main id="stage" aria-label="Mycelium Manometer">
+        <div id="field"><canvas aria-label="Fungal grove simulation"></canvas></div>
+        <section id="ui"></section>
+        <pre id="debug" hidden></pre>
+      </main>
+      <section id="rotate" hidden tabindex="-1" aria-labelledby="rotate-title">
+        <p class="rotate-brand">Mycelium Manometer · Equilibrium</p>
+        <svg viewBox="0 0 112 76" aria-hidden="true">
+          <path d="M22 52c-7-23 8-43 29-43m-9-6 10 6-9 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          <g class="rotate-device" fill="#102820" stroke="currentColor" stroke-width="2">
+            <rect x="39" y="15" width="34" height="49" rx="5"/>
+            <path d="M51 58h10"/>
+          </g>
+        </svg>
+        <h2 id="rotate-title">Rotate your device</h2>
+        <p>Turn to landscape to give the instruments and controls room. Your game will resume where you left it.</p>
+        <p class="rotate-help">If the screen stays in portrait, check rotation lock or widen your app window.</p>
+        <button type="button" data-rotate-fullscreen hidden>Fullscreen</button>
+        <p class="fullscreen-status" role="status"></p>
+      </section>
+    </div>
+  </div>
   <script type="module" src="/src/main.js"></script>
 </body>
 </html>

@@ -44,7 +44,7 @@ export function roomScreen(s,level,manager) {
     }
     case 'PAUSED':
       title='Grove paused'; body='<p>The room clock and pressure network are paused.</p>';
-      actions=button('resume','Resume',true)+button('audio','Audio settings')+button('restart','Restart level')+menuButton; break;
+      actions=button('resume','Resume',true)+button('audio','Audio settings')+'<button class="fullscreen-control" data-action="fullscreen">Fullscreen</button><span class="fullscreen-status" role="status"></span>'+button('restart','Restart level')+menuButton; break;
     case 'LEVEL_COMPLETE': {
       const run=manager.campaign[1];
       title='Grove restored'; body='<p>The first network has reached equilibrium.</p>'+report(s)+

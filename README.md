@@ -12,7 +12,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/readme-assets/project-badges.svg" width="504" alt="Version 1.0.0, JavaScript, Canvas 2D, Vite, 143 passing tests">
+  <img src="docs/readme-assets/project-badges.svg" width="504" alt="Version 1.0.1, JavaScript, Canvas 2D, Vite, 150 passing tests">
 </p>
 
 <p align="center">
@@ -84,6 +84,8 @@ A shared reservoir feeds two buffer-to-heart branches in a deeper violet cavern.
 | Spore pods | One dormant | M3 and M4 cycle with a 3.5 s offset between them |
 
 ## Controls
+
+On phones and tablets, play in landscape. Tap a manometer on the field or use its instrument button below the field. Rotation to a blocked portrait viewport freezes the room and resumes when you return to landscape. Use **Enable Sound** if the browser interrupts or blocks audio. [Compatibility notes](docs/COMPATIBILITY.md)
 
 | Action | Mouse | Keyboard |
 | --- | --- | --- |
@@ -192,7 +194,7 @@ See the [game design](docs/GAME_DESIGN.md), [player guide](docs/PLAYER_GUIDE.md)
 
 ## Testing and quality assurance
 
-**Automated.** `npm test` passed **143 tests** with zero failures or skips. The suite covers integer pressure and conservation, transfer validation and refunds, swept collisions and return paths, spore phases, room actions and progression, victory and defeat, presentation behavior, and audio settings and cue lifecycles.
+**Automated.** `npm test` passed **150 tests**, including the 143 original tests, with zero failures or skips. The suite covers integer pressure and conservation, transfer validation and refunds, swept collisions and return paths, spore phases, room actions and progression, victory and defeat, presentation behavior, and audio settings and cue lifecycles.
 
 **Release browser checks.** The documented Chrome runs exercised production mouse and keyboard campaigns, focus, audio settings, failure paths, and responsive layouts. Edge was checked with a muted keyboard campaign and responsive interaction. Release QA also served the extracted ZIP over HTTP from a nested path. Firefox, Safari, physical listening, and independent first-time playtesting remain unverified. [Release QA report](docs/TEST_REPORT.md)
 
@@ -219,7 +221,7 @@ Extract the ZIP or build from source with `npm ci` and `npm run build`. Serve `d
 python -m http.server 8000 --directory dist
 ```
 
-Open [http://localhost:8000/](http://localhost:8000/) in a desktop browser. The game is designed for landscape play, and fine instrument markings are small at 800 × 600. [Release notes](docs/RELEASE_NOTES.md)
+Open [http://localhost:8000/](http://localhost:8000/) in your browser. Use landscape for the full field and controls on phones and tablets. [Release notes](docs/RELEASE_NOTES.md)
 
 ## Cinematic trailer
 
