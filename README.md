@@ -194,9 +194,9 @@ See the [game design](docs/GAME_DESIGN.md), [player guide](docs/PLAYER_GUIDE.md)
 
 ## Testing and quality assurance
 
-**Automated.** `npm test` passed **150 tests**, including the 143 original tests, with zero failures or skips. The suite covers integer pressure and conservation, transfer validation and refunds, swept collisions and return paths, spore phases, room actions and progression, victory and defeat, presentation behavior, and audio settings and cue lifecycles.
+**Automated.** `npm test` passed **150 tests** with zero failures or skips. The suite includes the 143 original tests and seven compatibility regressions. It covers integer pressure and conservation, transfer validation and refunds, swept collisions and return paths, spore phases, room actions and progression, victory and defeat, presentation behavior, and audio settings and cue lifecycles.
 
-**Release browser checks.** The documented Chrome runs exercised production mouse and keyboard campaigns, focus, audio settings, failure paths, and responsive layouts. Edge was checked with a muted keyboard campaign and responsive interaction. Release QA also served the extracted ZIP over HTTP from a nested path. Firefox, Safari, physical listening, and independent first-time playtesting remain unverified. [Release QA report](docs/TEST_REPORT.md)
+**v1.0.1 browser checks.** Public Chrome runs completed both rooms using mouse and emulated touch. Local verification also covered desktop keyboard and Firefox. Playwright WebKit exercised the silent fallback on Windows. Physical Safari, iOS, iPadOS, and Android testing remains pending. [Compatibility QA](docs/COMPATIBILITY.md)
 
 ## Performance
 
@@ -213,7 +213,7 @@ The intervals reflect browser presentation on one instrumented host. Canvas subm
 
 ## Release and play
 
-[Play Now](https://reena32.github.io/mycelium-manometer/) · [Release v1.0.0](https://github.com/reena32/mycelium-manometer/releases/tag/v1.0.0) · [Download the ZIP](https://github.com/reena32/mycelium-manometer/releases/download/v1.0.0/Mycelium-Manometer-Equilibrium-1.0.0.zip)
+[Play Now](https://reena32.github.io/mycelium-manometer/) · [Release v1.0.1](https://github.com/reena32/mycelium-manometer/releases/tag/v1.0.1) · [Download the ZIP](https://github.com/reena32/mycelium-manometer/releases/download/v1.0.1/Mycelium-Manometer-Equilibrium-1.0.1.zip) · [Previous release v1.0.0](https://github.com/reena32/mycelium-manometer/releases/tag/v1.0.0)
 
 Extract the ZIP or build from source with `npm ci` and `npm run build`. Serve `dist/` from the project directory with Python 3:
 

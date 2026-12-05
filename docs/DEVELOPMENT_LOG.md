@@ -1,5 +1,9 @@
 # Development log
 
+## 2026-12-05 · Cross-device compatibility patch
+
+Published v1.0.1 with adaptive field and HUD layout, touch gauge controls, portrait preservation, optional fullscreen, and trusted-gesture audio recovery. All original simulation tests and seven new compatibility tests passed. [Device matrix and public QA](COMPATIBILITY.md)
+
 ## 2026-12-05 · GitHub publication
 
 Published version 1.0.0 with GitHub Actions CI and GitHub Pages. The workflows build and test the game from the npm lockfile. Pages serves the Vite production output. Chrome and Edge smoke tests each completed a six-star campaign against the public site. See the [submission handoff](SUBMISSION.md) for verified links, commit, and browser coverage.
@@ -160,4 +164,3 @@ Both rooms retain all approved numeric settings. Runtime entity data is cloned o
 ### Scope
 
 Timers and network entities remain static. Transfer resolution, refunds, collisions, hazard cycling and win/loss evaluation are deferred. The final exact-match eligibility predicate and intercepted-pressure destination need specification before their respective gameplay milestones.
-

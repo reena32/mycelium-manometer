@@ -1,3 +1,9 @@
+# v1.0.1 compatibility QA
+
+150 tests passed, including all 143 original game tests. The v1.0.1 [compatibility report](COMPATIBILITY.md) records viewport and browser matrices, audio measurements, and public deployment QA. The report below records the v1.0.0 release checks.
+
+---
+
 # Release QA · 1.0.0
 
 ## Reproduce
