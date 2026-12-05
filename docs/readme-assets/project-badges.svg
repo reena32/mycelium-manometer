@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="504" height="30" viewBox="0 0 504 30">
+  <g stroke-width="1">
+    <rect x=".5" y=".5" width="64" height="29" rx="7" fill="#17372e" stroke="#376252"/>
+    <rect x="72.5" y=".5" width="99" height="29" rx="7" fill="#112922" stroke="#35564a"/>
+    <rect x="179.5" y=".5" width="103" height="29" rx="7" fill="#112922" stroke="#35564a"/>
+    <rect x="290.5" y=".5" width="61" height="29" rx="7" fill="#231e37" stroke="#54476b"/>
+    <rect x="359.5" y=".5" width="144" height="29" rx="7" fill="#30291b" stroke="#655232"/>
+  </g>
+  <g font-family="system-ui,Segoe UI,sans-serif" font-size="13" font-weight="600" text-anchor="middle">
+    <text x="32.5" y="19.5" fill="#c0f6de">v1.0.0</text>
+    <text x="122" y="19.5" fill="#d5efe2">JavaScript</text>
+    <text x="231" y="19.5" fill="#d5efe2">Canvas 2D</text>
+    <text x="321" y="19.5" fill="#e3d8ff">Vite</text>
+    <text x="431.5" y="19.5" fill="#ffe0a4">143 tests passing</text>
+  </g>
+</svg>
