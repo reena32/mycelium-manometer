@@ -7,11 +7,17 @@
 <p align="center">A browser pressure puzzle set inside a living fungal network.</p>
 
 <p align="center">
+  <a href="https://github.com/reena32/mycelium-manometer/actions/workflows/ci.yml"><img src="https://github.com/reena32/mycelium-manometer/actions/workflows/ci.yml/badge.svg?branch=main" alt="Game CI status"></a> ·
+  <a href="https://github.com/reena32/mycelium-manometer/actions/runs/47509188720">Pages deployment</a>
+</p>
+
+<p align="center">
   <img src="docs/readme-assets/project-badges.svg" width="504" alt="Version 1.0.0, JavaScript, Canvas 2D, Vite, 143 passing tests">
 </p>
 
 <p align="center">
   <a href="https://github.com/reena32/mycelium-manometer">GitHub repository</a> ·
+  <a href="https://reena32.github.io/mycelium-manometer/"><strong>Play Now</strong></a> ·
   <a href="#release-and-play">Play locally</a> ·
   <a href="#gameplay-showcase">Gameplay</a> ·
   <a href="#controls">Controls</a> ·
@@ -205,7 +211,9 @@ The intervals reflect browser presentation on one instrumented host. Canvas subm
 
 ## Release and play
 
-Build version 1.0.0 with `npm ci` and `npm run build`. Serve the generated `dist/` from the project directory with Python 3:
+[Play Now](https://reena32.github.io/mycelium-manometer/) · [Release v1.0.0](https://github.com/reena32/mycelium-manometer/releases/tag/v1.0.0) · [Download the ZIP](https://github.com/reena32/mycelium-manometer/releases/download/v1.0.0/Mycelium-Manometer-Equilibrium-1.0.0.zip)
+
+Extract the ZIP or build from source with `npm ci` and `npm run build`. Serve `dist/` from the project directory with Python 3:
 
 ```sh
 python -m http.server 8000 --directory dist

@@ -1,5 +1,9 @@
 # Development log
 
+## 2026-12-05 · GitHub publication
+
+Published version 1.0.0 with GitHub Actions CI and GitHub Pages. The workflows build and test the game from the npm lockfile. Pages serves the Vite production output. Chrome and Edge smoke tests each completed a six-star campaign against the public site. See the [submission handoff](SUBMISSION.md) for verified links, commit, and browser coverage.
+
 ## 2026-12-03 · Milestone 8 · Release 1.0.0
 
 Published local submission artifacts under releases/. The release contains a static build, rebuildable source, tests, design history, player guide, QA report, release notes, 25 production screenshots and a complete campaign recording with the on-screen controls and the real synthesized mix. No public deployment was performed.
